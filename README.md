@@ -1,6 +1,6 @@
 # FastAPI AI Agent
 
-A production-ready AI agent built with **FastAPI** + **LangChain** + **OpenAI**.
+A production-ready AI agent built with **FastAPI** + **LangChain** + **Ollama**.
 Supports tool use, per-session memory, streaming responses, and background tasks.
 
 ---
@@ -54,7 +54,8 @@ cd fastapi-ai-agent
 
 ```bash
 cp .env.example .env
-# Edit .env and add your OPENAI_API_KEY
+# Ensure Ollama is running: ollama serve
+# Pull your model: ollama pull llama3
 ```
 
 ### 3a. Run locally
@@ -157,8 +158,8 @@ Body: {"message": "{{$json.input}}"}
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `OPENAI_API_KEY` | required | Your OpenAI API key |
-| `OPENAI_MODEL` | `gpt-4o` | Model to use |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama server URL |
+| `OLLAMA_MODEL` | `llama3` | Model to use |
 | `REDIS_URL` | `redis://localhost:6379` | Redis connection |
 | `MAX_TOKENS` | `1000` | Max response tokens |
 | `TEMPERATURE` | `0.7` | Sampling temperature |
@@ -170,7 +171,7 @@ Body: {"message": "{{$json.input}}"}
 
 - [FastAPI](https://fastapi.tiangolo.com/)
 - [LangChain](https://langchain.com/)
-- [OpenAI](https://platform.openai.com/)
+- [Ollama](https://ollama.ai/)
 - [Pydantic v2](https://docs.pydantic.dev/)
 - [Docker](https://www.docker.com/)
 - [Redis](https://redis.io/)

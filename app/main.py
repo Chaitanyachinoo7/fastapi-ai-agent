@@ -10,7 +10,7 @@ app = FastAPI(
     description=(
         "Production-ready AI agent with tool use, per-session memory, "
         "streaming, and background task support. "
-        "Built with FastAPI + LangChain + OpenAI."
+        "Built with FastAPI + LangChain + Ollama."
     ),
     version="1.0.0",
     docs_url="/docs",

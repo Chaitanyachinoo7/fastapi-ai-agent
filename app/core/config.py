@@ -4,8 +4,8 @@ from functools import lru_cache
 
 class Settings(BaseSettings):
     app_name: str = "FastAPI AI Agent"
-    openai_api_key: str
-    openai_model: str = "gpt-4o"
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "llama3"
     redis_url: str = "redis://localhost:6379"
     max_tokens: int = 1000
     temperature: float = 0.7

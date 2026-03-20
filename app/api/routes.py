@@ -47,15 +47,15 @@ async def chat_stream(
     session_id: str = Depends(get_session_id),
 ):
     """Stream tokens back via Server-Sent Events."""
-    from langchain_openai import ChatOpenAI
+    from langchain_community.chat_models import ChatOllama
     from app.core.config import get_settings
     settings = get_settings()
 
     async def token_generator():
-        llm = ChatOpenAI(
-            model=settings.openai_model,
-            api_key=settings.openai_api_key,
-            streaming=True,
+        llm = ChatOllama(
+            model=settings.ollama_model,
+            base_url=settings.ollama_base_url,
+            temperature=settings.temperature,
         )
         async for chunk in llm.astream(request.message):
             yield f"data: {json.dumps({'token': chunk.content})}\n\n"

@@ -1,37 +1,47 @@
-from langchain_openai import ChatOpenAI
-from langchain.agents import AgentExecutor, create_openai_tools_agent
-from langchain.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_community.chat_models import ChatOllama
+from langchain.agents import AgentExecutor, create_react_agent
+from langchain.prompts import PromptTemplate
 from langchain.memory import ConversationBufferWindowMemory
 from app.agent.tools import TOOLS
 from app.core.config import get_settings
 
 settings = get_settings()
 
-SYSTEM_PROMPT = """You are a helpful AI assistant with access to tools.
-You can search the web, do calculations, check weather, and summarize URLs.
-Always be concise, accurate, and cite your sources when using tools.
-If you are unsure about something, say so — do not hallucinate facts.
-Keep responses clear and actionable."""
+PROMPT_TEMPLATE = """You are a helpful AI assistant with access to tools.
+
+You have access to the following tools:
+{tools}
+
+Use the following format:
+
+Question: the input question you must answer
+Thought: you should always think about what to do
+Action: the action to take, should be one of [{tool_names}]
+Action Input: the input to the action
+Observation: the result of the action
+... (this Thought/Action/Action Input/Observation can repeat N times)
+Thought: I now know the final answer
+Final Answer: the final answer to the original input question
+
+Begin! Remember to be concise and accurate. If you are unsure about something, say so.
+
+Question: {input}
+Thought: {agent_scratchpad}"""
 
 
-def build_prompt() -> ChatPromptTemplate:
-    return ChatPromptTemplate.from_messages([
-        ("system", SYSTEM_PROMPT),
-        MessagesPlaceholder(variable_name="chat_history"),
-        ("human", "{input}"),
-        MessagesPlaceholder(variable_name="agent_scratchpad"),
-    ])
+def build_prompt() -> PromptTemplate:
+    return PromptTemplate.from_template(PROMPT_TEMPLATE)
 
 
 def create_agent() -> AgentExecutor:
-    llm = ChatOpenAI(
-        model=settings.openai_model,
-        api_key=settings.openai_api_key,
+    llm = ChatOllama(
+        model=settings.ollama_model,
+        base_url=settings.ollama_base_url,
         temperature=settings.temperature,
-        max_tokens=settings.max_tokens,
+        num_predict=settings.max_tokens,
     )
     prompt = build_prompt()
-    agent = create_openai_tools_agent(llm, TOOLS, prompt)
+    agent = create_react_agent(llm, TOOLS, prompt)
     return AgentExecutor(
         agent=agent,
         tools=TOOLS,
@@ -54,14 +64,14 @@ class AIAgent:
                 return_messages=True,
                 k=10,
             )
-            llm = ChatOpenAI(
-                model=settings.openai_model,
-                api_key=settings.openai_api_key,
+            llm = ChatOllama(
+                model=settings.ollama_model,
+                base_url=settings.ollama_base_url,
                 temperature=settings.temperature,
-                max_tokens=settings.max_tokens,
+                num_predict=settings.max_tokens,
             )
             prompt = build_prompt()
-            agent = create_openai_tools_agent(llm, TOOLS, prompt)
+            agent = create_react_agent(llm, TOOLS, prompt)
             self.sessions[session_id] = AgentExecutor(
                 agent=agent,
                 tools=TOOLS,
